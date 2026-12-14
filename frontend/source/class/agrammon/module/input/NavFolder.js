@@ -581,7 +581,7 @@ qx.Class.define('agrammon.module.input.NavFolder', {
         // #431: build the inline percent rows for a flattened input from the
         // structured {options, fractions} carried by load_dataset. Identity is
         // metadata (flattenedOf / flattenedKey), not a parsed _flattenedNN_ name.
-        buildFlattenedRows: function(markerName, options, fractions) {
+        buildFlattenedRows: function(markerName, options, fractions, comments) {
             var marker = null, pos = -1;
             for (var i = 0; i < this.__propData.length; i++) {
                 if (this.__propData[i].getName() === markerName) { marker = this.__propData[i]; pos = i; break; }
@@ -595,6 +595,9 @@ qx.Class.define('agrammon.module.input.NavFolder', {
                 v.setType('percent');
                 v.setDefaultValue(null);
                 v.setValue(fractions && fractions[j] != null ? '' + fractions[j] : null);
+                // per-option comment from the flattened table (clone() would
+                // otherwise carry over the marker's own comment)
+                v.setComment(comments && comments[j] != null ? comments[j] : null);
                 v.setLabels(labels);
                 v.setUnits({ en: '%', de: '%', fr: '%', it: '%' });
                 v.setHelpIcon(null);
@@ -657,7 +660,8 @@ qx.Class.define('agrammon.module.input.NavFolder', {
                         if (!flattenedGroups[meta.flattenedOf]) {
                             flattenedGroups[meta.flattenedOf] = { rows: [], hasMarker: false };
                         }
-                        flattenedGroups[meta.flattenedOf].rows.push({ key: meta.flattenedKey, value: value });
+                        flattenedGroups[meta.flattenedOf].rows.push({ key: meta.flattenedKey, value: value,
+                                                                      comment: comment });
                         this.setData(name, value, comment, noCheck, null);
                     }
                     else {
@@ -697,7 +701,7 @@ qx.Class.define('agrammon.module.input.NavFolder', {
             if (!m) { return; }
             var instance = m[1];
             var varName  = markerName.replace(regex, '[]');
-            var options = [], fractions = [];
+            var options = [], fractions = [], comments = [];
             for (var i = 0; i < group.rows.length; i++) {
                 options.push(group.rows[i].key);
                 // #431: keep unset cells empty (null) rather than coercing them
@@ -705,13 +709,16 @@ qx.Class.define('agrammon.module.input.NavFolder', {
                 // explicitly typed 0 is preserved.
                 var rv = group.rows[i].value;
                 fractions.push(rv === '' || rv === null || rv === undefined ? null : Number(rv));
+                var rc = group.rows[i].comment;
+                comments.push(rc === '' || rc === null || rc === undefined ? null : '' + rc);
             }
             if (options.length === 0) { return; }
             var datasetName = '' + agrammon.Info.getInstance().getDatasetName();
             agrammon.io.remote.Rpc.getInstance().callAsync(
                 (onDone || function() {}), 'store_flattened_data',
                 { datasetName: datasetName,
-                  data: { instance: instance, var: varName, options: options, fractions: fractions } });
+                  data: { instance: instance, var: varName, options: options,
+                          fractions: fractions, comments: comments } });
         },
 
         // #431: persist a single-cell edit of a flattened percent. Incremental
@@ -753,11 +760,29 @@ qx.Class.define('agrammon.module.input.NavFolder', {
                 var mj = this.__propData[j].getMetaData() || {};
                 if (mj.flattenedOf && stripInst(mj.flattenedOf) === bareMarker) {
                     group.rows.push({ key: mj.flattenedKey,
-                                      value: this.__propData[j].getValue() });
+                                      value: this.__propData[j].getValue(),
+                                      comment: this.__propData[j].getComment() });
                 }
             }
             this.__storeFlattenedGroup(markerOf, group, onDone);
             return true;
+        },
+
+        // #431: persist a comment on a flattened option (percent) row. Option
+        // comments live in the flattened table next to the percents, so set
+        // the row's comment (also when cleared) and re-store the whole group.
+        // Returns false when editedVarName is not a flattened option row.
+        storeFlattenedComment: function(editedVarName, comment, onDone) {
+            var stripInst = function(n) { return ('' + n).replace(/\[[^\]]*\]/, ''); };
+            var bareEdited = stripInst(editedVarName);
+            for (var i = 0; i < this.__propData.length; i++) {
+                var m = this.__propData[i].getMetaData() || {};
+                if (m.flattenedOf && stripInst(this.__propData[i].getName()) === bareEdited) {
+                    this.__propData[i].setComment(comment === '' ? null : comment);
+                    return this.storeFlattenedForEdit(editedVarName, onDone);
+                }
+            }
+            return false;
         },
 
         /**

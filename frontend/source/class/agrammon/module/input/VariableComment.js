@@ -37,6 +37,13 @@ qx.Class.define('agrammon.module.input.VariableComment', {
             if (this.__folder) {
                 variable = this.__folder.resolveVariable(variable) || variable;
             }
+            // #431: a flattened option (percent) row has no data row of its
+            // own; its comment is stored with the percents in the flattened
+            // table.
+            if (this.__folder && this.__folder.storeFlattenedComment(
+                    variable, comment, qx.lang.Function.bind(this._storeCommentFunc, this))) {
+                return;
+            }
             var dataset  = this._info.getDatasetName();
             this._rpc.callAsync(qx.lang.Function.bind(
                 this._storeCommentFunc,this),

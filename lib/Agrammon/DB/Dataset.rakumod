@@ -296,8 +296,10 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
             # (instance name, var name). Mirrors the branches clone above but
             # the flattened table references a single var (#431).
             $db.query(q:to/SQL/, $ds<id>, $old-username, $old-dataset, $gui, $model, @versions);
-                INSERT INTO flattened (flattened_var, flattened_options, flattened_fractions)
-                SELECT nfv.data_id, f.flattened_options, f.flattened_fractions
+                INSERT INTO flattened (flattened_var, flattened_options, flattened_fractions,
+                                       flattened_comments)
+                SELECT nfv.data_id, f.flattened_options, f.flattened_fractions,
+                       f.flattened_comments
                   FROM flattened f
                   JOIN data ofv ON (f.flattened_var = ofv.data_id)
                   LEFT JOIN data_instance ofi ON (ofv.data_instance_id = ofi.data_instance_id)
@@ -451,7 +453,8 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
                       FROM unnest(b.branches_matrix) WITH ORDINALITY AS t(x, ord)) AS branches_data,
                    dv.data_comment,
                    (SELECT jsonb_build_object('options',   f.flattened_options,
-                                              'fractions', f.flattened_fractions)
+                                              'fractions', f.flattened_fractions,
+                                              'comments',  f.flattened_comments)
                       FROM flattened f WHERE f.flattened_var = dv.data_id) AS flattened_data
               FROM data_view dv
               LEFT JOIN branches b ON (b.branches_row_var = dv.data_id OR b.branches_col_var = dv.data_id)
@@ -1011,7 +1014,7 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
         return $ret.value;
     }
 
-    method store-flattened-data(Str $var, Str $instance, @options, @fractions) {
+    method store-flattened-data(Str $var, Str $instance, @options, @fractions, @comments?) {
         my $dataset-name = $!name;
         self.with-db: -> $db {
             my $username    = $!user.username;
@@ -1023,13 +1026,23 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
             # array element ("not yet set"), distinct from an explicit 0.
             my @fracs      = @fractions.map({ $_.defined && $_ ne '' ?? +$_ !! Real }).Array;
 
-            my $ret = $db.query(q:to/SQL/, $var-id, @opt-keys, @fracs);
-                INSERT INTO flattened (flattened_var, flattened_options, flattened_fractions)
-                              VALUES ($1, $2, $3)
+            # Per-option comments, aligned with @options. Without @comments
+            # (e.g. dataset upload) the stored comments are kept as they are;
+            # an empty comment is stored as NULL.
+            my $comments = @comments
+                ?? @comments.map({ $_.defined && $_ ne '' ?? ~$_ !! Str }).Array
+                !! Nil;
+
+            my $ret = $db.query(q:to/SQL/, $var-id, @opt-keys, @fracs, $comments);
+                INSERT INTO flattened (flattened_var, flattened_options, flattened_fractions,
+                                       flattened_comments)
+                              VALUES ($1, $2, $3, $4::text[])
                 ON CONFLICT (flattened_var)
                 DO
                     UPDATE SET flattened_options   = EXCLUDED.flattened_options,
-                               flattened_fractions = EXCLUDED.flattened_fractions
+                               flattened_fractions = EXCLUDED.flattened_fractions,
+                               flattened_comments  = COALESCE(EXCLUDED.flattened_comments,
+                                                              flattened.flattened_comments)
                 SQL
             die X::Agrammon::DB::Dataset::StoreFlattenedDataFailed.new(:variable($var)) unless $ret;
 

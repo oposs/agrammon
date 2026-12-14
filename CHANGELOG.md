@@ -1,13 +1,15 @@
   - Flattened percentages entered in the GUI now show again after
-    reloading the dataset. Opening the comment dialog on a percentage
-    row (or editing it before 7.0.7) left a hidden empty entry that
-    blanked the percentage on every reload, e.g. Milchkuehe "elevated
-    feed stalls" in the Regional model; the value itself was saved and
-    used by the simulation.
+    reloading the dataset. Saving a comment on a percentage row (or
+    editing it before 7.0.7) left a hidden entry that blanked the
+    percentage on every reload, e.g. Milchkuehe "elevated feed stalls"
+    in the Regional model; the value itself was saved and used by the
+    simulation.
 
-  - Percentage rows of flattened inputs no longer offer a comment; put
-    the comment on the "*** Flattened ***" line instead. Dataset upload
-    now skips such percentage rows.
+  - Comments on percentage rows of flattened inputs are now kept with
+    the percentages: they survive reloading and copying a dataset.
+    Requires the database migration `db/migrate-flattened-comments.sql`,
+    which also moves existing such comments and removes the hidden
+    entries.
 
   - Flattened percentages entered after renaming an instance are now
     saved to that instance. Before, the GUI accepted the value without

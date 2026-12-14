@@ -220,6 +220,7 @@ CREATE TABLE public.flattened (
     flattened_var integer NOT NULL,
     flattened_options text[] NOT NULL,
     flattened_fractions numeric[] NOT NULL,
+    flattened_comments text[],
     CONSTRAINT flattened_card CHECK ((cardinality(flattened_options) = cardinality(flattened_fractions)))
 );
 

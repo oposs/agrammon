@@ -803,7 +803,8 @@ class Agrammon::Web::Service {
             :$user,
             :agrammon-variant($!cfg.agrammon-variant),
             :$name
-        ).lookup.store-flattened-data(%data<var>, %data<instance>, %data<options>, %data<fractions>);
+        ).lookup.store-flattened-data(%data<var>, %data<instance>, %data<options>, %data<fractions>,
+                                        (%data<comments> // []));
         $!outputs-cache.invalidate($user.username, $name);
     }
 

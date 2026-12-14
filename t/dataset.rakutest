@@ -10,7 +10,7 @@ use Test;
 use lib 't/lib';
 use AgrammonTest;
 
-plan 30;
+plan 31;
 
 if %*ENV<AGRAMMON_UNIT_TEST> {
     skip-rest 'Not a unit test';
@@ -374,6 +374,38 @@ transactionally {
             'cloned flattened options match source';
         is-deeply @row[0]<fracs>.map(+*).Array, [60e0, 25e0, 15e0],
             'cloned flattened fractions match source';
+    }
+
+    subtest 'flattened option comments round-trip (#431)' => {
+        plan 4;
+        # Option comments live in flattened_comments next to the percents.
+        my $var = 'Livestock::Poultry[]::Housing::Type::housing_system';
+        my $src = Agrammon::DB::Dataset.new(:name<FlatCmt>, :$user,
+            :agrammon-variant(version => '6.0', gui => 'Regional', model => 'Base')).create;
+        $src.store-flattened-data($var, 'Cmt',
+            ['deep litter', 'aviary', 'floor housing'], [60, 25, 15],
+            [Str, 'since 2020', '']);
+        my sub comments-of($name) {
+            my $ds = Agrammon::DB::Dataset.new(:$name, :$user,
+                :agrammon-variant(version => '6.0', gui => 'Regional', model => 'Base')).load;
+            my @m = $ds.data.grep({ .[0].contains('housing_system') && .[1] eq 'flattened' });
+            @m ?? @m[0][5]<comments>.list.Array !! [];
+        }
+        is-deeply comments-of('FlatCmt'), [Any, 'since 2020', Any],
+            'load returns per-option comments, empty stored as NULL';
+
+        # Storing without comments (e.g. dataset upload) keeps them.
+        $src.store-flattened-data($var, 'Cmt',
+            ['deep litter', 'aviary', 'floor housing'], [50, 30, 20]);
+        is-deeply comments-of('FlatCmt'), [Any, 'since 2020', Any],
+            'store without comments keeps the stored comments';
+
+        lives-ok {
+            $src.clone(:new-username($user.username),
+                       :old-dataset<FlatCmt>, :new-dataset<FlatCmtClone>)
+        }, 'clone dataset with option comments';
+        is-deeply comments-of('FlatCmtClone'), [Any, 'since 2020', Any],
+            'clone copies option comments';
     }
 
     subtest 'store-branch-data creates data rows for a fresh instance (#421)' => {

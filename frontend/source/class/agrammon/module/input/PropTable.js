@@ -579,13 +579,6 @@ qx.Class.define('agrammon.module.input.PropTable', {
 
             var tm = this.__propertyEditor.getTableModel();
             if (col == this.__commentColumn ) {
-                // #431: no comments on flattened option (percent) rows. A
-                // comment there was stored as a stray `…#flat#<option>` data
-                // row, which on reload blanked the option's percent.
-                var rowMeta = tm.getRowData(row) ? tm.getRowData(row)[7] : null;
-                if (rowMeta && rowMeta.flattenedOf) {
-                    return;
-                }
                 var varName = tm.getValue(4, row);
                 // #420: the comment editor reads the (now instance-free)
                 // variable from column 0; give it the current folder so it can

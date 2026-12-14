@@ -465,7 +465,7 @@ qx.Class.define('agrammon.module.input.NavBar', {
                         var res2 = folder.setData(varName, value, comment, noCheck, null);
                         if (res2 === true) { nset++; }
                         if (fdata && fdata.options) {
-                            folder.buildFlattenedRows(varName, fdata.options, fdata.fractions);
+                            folder.buildFlattenedRows(varName, fdata.options, fdata.fractions, fdata.comments);
                         }
                     }
                     else {
