@@ -737,6 +737,15 @@ qx.Class.define('agrammon.module.input.NavFolder', {
                 }
             }
             if (markerOf == null) { return false; }
+            // #420: flattenedOf still carries the instance label from when the
+            // rows were built; after a rename it names the OLD instance, and
+            // store_flattened_data would silently upsert a hidden phantom
+            // instance under that name. Re-qualify against this folder's
+            // current instance (the single source of truth, as in
+            // resolveVariable()).
+            if (this.__instanceName != null) {
+                markerOf = markerOf.replace(/\[[^\]]*\]/, '[' + this.__instanceName + ']');
+            }
             // Gather all sibling percents for that marker (current values).
             var bareMarker = stripInst(markerOf);
             var group = { rows: [], hasMarker: true };

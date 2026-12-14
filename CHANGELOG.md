@@ -1,3 +1,10 @@
+  - Flattened percentages entered after renaming an instance are now
+    saved to that instance. Before, the GUI accepted the value without
+    error, but after reloading the dataset the renamed instance showed
+    the old value and an extra instance with the old name appeared in
+    the navigation tree (seen in the Regional model, e.g. Dairy cows
+    "elevated feed stalls").
+
 - 7.0.8, 2026-11-18, fritz.zaucker@oetiker.ch
 
   - The "Version:" line of the PDF report now shows the full model
