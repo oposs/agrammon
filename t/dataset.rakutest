@@ -10,7 +10,7 @@ use Test;
 use lib 't/lib';
 use AgrammonTest;
 
-plan 29;
+plan 30;
 
 if %*ENV<AGRAMMON_UNIT_TEST> {
     skip-rest 'Not a unit test';
@@ -487,6 +487,25 @@ transactionally {
             'no `#flat#` rows returned by load';
         ok @data.grep({ .[0].contains('housing_system') && .[1] eq 'flattened' && .[5].defined }),
             'flattened marker rows with their distribution still returned';
+    }
+
+    subtest 'no data rows for flattened-option variables (#431)' => {
+        plan 3;
+        # Comments (and values) on a GUI-only `…#flat#<option>` row used to
+        # create stray data rows that blanked the percent on reload.
+        my $var = 'Livestock::Poultry[CommentFlat]::Housing::Type::housing_system#flat#aviary';
+        $dataset = Agrammon::DB::Dataset.new(:name<BranchTest>, :$user,
+            :agrammon-variant(version => '6.0', gui => 'Regional', model => 'Base')).load;
+        dies-ok { $dataset.store-input-comment($var, Str) },
+            'store-input-comment refuses a flattened-option variable';
+        dies-ok { $dataset.store-input($var, '10') },
+            'store-input refuses a flattened-option variable';
+        my $db = $*AGRAMMON-DB-HANDLE;
+        is $db.query(q:to/SQL/).value, 0, 'no data rows written';
+            SELECT count(*) FROM data d
+              JOIN data_instance di ON d.data_instance_id = di.data_instance_id
+             WHERE di.data_instance_name = 'CommentFlat'
+            SQL
     }
 
     subtest 'store-flattened-data keeps unset percents NULL, not 0 (#431)' => {

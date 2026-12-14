@@ -1,8 +1,13 @@
   - Flattened percentages entered in the GUI now show again after
-    reloading the dataset. In datasets edited before 7.0.7, leftover
-    rows from the old saving method were shown instead, so a new value
-    (e.g. Dairy cows "elevated feed stalls" in the Regional model) seemed
-    lost, although it was saved and used by the simulation.
+    reloading the dataset. Opening the comment dialog on a percentage
+    row (or editing it before 7.0.7) left a hidden empty entry that
+    blanked the percentage on every reload, e.g. Milchkuehe "elevated
+    feed stalls" in the Regional model; the value itself was saved and
+    used by the simulation.
+
+  - Percentage rows of flattened inputs no longer offer a comment; put
+    the comment on the "*** Flattened ***" line instead. Dataset upload
+    now skips such percentage rows.
 
   - Flattened percentages entered after renaming an instance are now
     saved to that instance. Before, the GUI accepted the value without

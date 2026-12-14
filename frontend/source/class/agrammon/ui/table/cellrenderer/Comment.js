@@ -80,7 +80,11 @@ qx.Class.define('agrammon.ui.table.cellrenderer.Comment', {
         imageHeight : this.__imageHeight
       };
 
-      if (cellInfo.value == "" || cellInfo.value == null) {
+      // #431: flattened option (percent) rows carry no comment of their
+      // own; comment the flattened input (the marker row) instead.
+      if (cellInfo.rowData && cellInfo.rowData[7] && cellInfo.rowData[7].flattenedOf) {
+        imageHints.url = null;
+      } else if (cellInfo.value == "" || cellInfo.value == null) {
         imageHints.url = this.__am.resolve('icon/16/actions/list-add.png');
       } else {
         imageHints.url = this.__am.resolve('icon/16/apps/utilities-text-editor.png');

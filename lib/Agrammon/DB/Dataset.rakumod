@@ -486,6 +486,8 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
             next unless $var-name;
             # skip comments
             next if $var-name ~~ /^\#/;
+            # #431: GUI-only flattened option rows carry no data of their own
+            next if $var-name.contains('#flat#');
 
             if $var-name ~~ /^ (.+?) '[' (.+?) ']' (.*?) '_flattened' \d ** 1..2 '_' (.+) $/ {
                 my $base     = "$0\[]$2";            # marker var, instance-free
@@ -615,6 +617,11 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
     }
 
     method store-input-comment($var-name, $comment) {
+        # #431: a flattened option row (`…#flat#<option>`) is GUI-only identity
+        # and has no data row of its own. Storing a comment for it created a
+        # stray data row that, on reload, blanked the option's percent.
+        die "Refusing to store a comment for flattened-option variable '$var-name'"
+            if $var-name.contains('#flat#');
         my $instance;
         my $var = $var-name;
         if $var ~~ s/\[(.+)\]/[]/ {
@@ -690,6 +697,10 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
     }
 
     method store-input($variable, $value, @branches?, @options?) {
+        # #431: flattened percents live in the `flattened` table only
+        # (store-flattened-data); never as `…#flat#<option>` data rows.
+        die "Refusing to store flattened-option variable '$variable' via store-input; use store-flattened-data"
+            if $variable.contains('#flat#');
         my $instance;
 
         my $var = $variable;
