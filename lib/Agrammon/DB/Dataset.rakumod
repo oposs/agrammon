@@ -457,6 +457,7 @@ class Agrammon::DB::Dataset does Agrammon::DB::Variant {
               LEFT JOIN branches b ON (b.branches_row_var = dv.data_id OR b.branches_col_var = dv.data_id)
              WHERE dv.data_dataset=dataset_name2id($1,$2,$3,$4,$5)
                AND dv.data_var not like '%::ignore'
+               AND dv.data_var not like '%#flat#%'
              ORDER BY dv.data_instance_order ASC, dv.data_var
             DATASET
             $!data = $results.arrays;

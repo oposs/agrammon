@@ -1,3 +1,9 @@
+  - Flattened percentages entered in the GUI now show again after
+    reloading the dataset. In datasets edited before 7.0.7, leftover
+    rows from the old saving method were shown instead, so a new value
+    (e.g. Dairy cows "elevated feed stalls" in the Regional model) seemed
+    lost, although it was saved and used by the simulation.
+
   - Flattened percentages entered after renaming an instance are now
     saved to that instance. Before, the GUI accepted the value without
     error, but after reloading the dataset the renamed instance showed

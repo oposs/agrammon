@@ -10,7 +10,7 @@ use Test;
 use lib 't/lib';
 use AgrammonTest;
 
-plan 28;
+plan 29;
 
 if %*ENV<AGRAMMON_UNIT_TEST> {
     skip-rest 'Not a unit test';
@@ -464,6 +464,29 @@ transactionally {
         is-deeply [ %fd<options>.list, %fd<fractions>.list>>.Numeric ],
             [ [< deep_litter aviary floor_housing >], [50, 30, 20] ],
             'marker row carries the flattened distribution';
+    }
+
+    subtest 'load ignores legacy `#flat#` data rows (#431)' => {
+        plan 2;
+        # Before 7.0.7 single-cell percent edits were stored as plain data rows
+        # named `<var>#flat#<key>`. Loaded alongside the marker they override
+        # the real `flattened` values in the GUI, so a fresh edit looks lost
+        # after a reload. load() must not return them.
+        my $var = 'Livestock::Poultry[]::Housing::Type::housing_system';
+        my $db  = $*AGRAMMON-DB-HANDLE;
+        $db.query(q:to/SQL/, $var ~ '#flat#aviary');
+            INSERT INTO data (data_dataset, data_var, data_val, data_instance_id)
+            SELECT di.data_instance_dataset, $1, '0', di.data_instance_id
+              FROM data_instance di
+             WHERE di.data_instance_dataset = -42000 AND di.data_instance_name = 'FreshFlat'
+            SQL
+        $dataset = Agrammon::DB::Dataset.new(:name<BranchTest>, :$user,
+            :agrammon-variant(version => '6.0', gui => 'Regional', model => 'Base')).load;
+        my @data = $dataset.data;
+        is @data.grep({ .[0].contains('#flat#') }).elems, 0,
+            'no `#flat#` rows returned by load';
+        ok @data.grep({ .[0].contains('housing_system') && .[1] eq 'flattened' && .[5].defined }),
+            'flattened marker rows with their distribution still returned';
     }
 
     subtest 'store-flattened-data keeps unset percents NULL, not 0 (#431)' => {
