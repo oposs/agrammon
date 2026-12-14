@@ -1,3 +1,5 @@
+- 7.0.9, 2026-12-14, fritz.zaucker@oetiker.ch
+
   - Flattened percentages entered in the GUI now show again after
     reloading the dataset. Saving a comment on a percentage row (or
     editing it before 7.0.7) left a hidden entry that blanked the
