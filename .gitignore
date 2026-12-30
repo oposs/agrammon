@@ -1,5 +1,6 @@
 .claude
 .mise.toml
+mise.local.toml
 *.tar.gz
 .precomp
 tmp/

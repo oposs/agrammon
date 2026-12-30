@@ -73,7 +73,7 @@ Load a database dump (auto creation not yet implemented)
 
 apt install libnsl-dev
 
-Install npm and jq from your distro and then run
+Install Node.js (22 or newer), pnpm and jq, and then run
 
 mkdir -p public # first time only
 ./bootstrap

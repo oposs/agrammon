@@ -1,7 +1,7 @@
 
 AUTOMAKE_OPTIONS=foreign
 
-EXTRA_DIST = compile.json Manifest.json package.json pnpm-lock.yaml .npmrc $(shell find source -not -name ".*" -a -not -name "*~" -a -not -name "*.tmp" -a -not -name "Makefile*" -a -type f -print )
+EXTRA_DIST = compile.json Manifest.json package.json pnpm-lock.yaml $(shell find source -not -name ".*" -a -not -name "*~" -a -not -name "*.tmp" -a -not -name "Makefile*" -a -type f -print )
 
 # Translation sources compiled into the Qooxdoo bundle. Listed explicitly
 # as build prerequisites so that editing a .po file retriggers a rebuild
@@ -53,7 +53,9 @@ compiled/source/.built: $(EXTRA_DIST) Makefile.in $(PO_FILES)
 	$(PNPM) exec qx compile --feedback=false
 	touch $@
 
-node_modules/.installed pnpm-lock.yaml: package.json
-	$(PNPM) install
+# Installs exactly what pnpm-lock.yaml says. After changing package.json,
+# run `pnpm install` by hand and commit the updated lockfile.
+node_modules/.installed: package.json pnpm-lock.yaml
+	$(PNPM) install --frozen-lockfile
 	touch node_modules/.installed
 endif
