@@ -78,13 +78,13 @@ Different model variants:
 cd frontend
 
 # Install frontend dependencies
-npm install
+pnpm install --frozen-lockfile
 
 # Development mode (watch for changes)
-npx qx compile --watch --feedback=false
+pnpm exec qx compile --watch --feedback=false
 
 # Production build
-npx qx compile --target=build --feedback=false --erase --update-po-files
+pnpm exec qx compile --target=build --feedback=false --erase --update-po-files
 ```
 
 ## Architecture

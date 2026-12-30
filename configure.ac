@@ -29,8 +29,6 @@ AC_PATH_PROG(CURL, curl, no)
 AC_PATH_PROG(WGET, wget, no)
 AC_ARG_VAR(NODE,   [Path to local node binary])
 AC_PATH_PROG(NODE, node, no)
-AC_PATH_PROG(NPM, npm, npm-not-found)
-AC_PATH_PROG(NPX, npx, npx-not-found)
 AC_PATH_PROG(PNPM, pnpm, pnpm-not-found)
 AC_PATH_PROG(XGETTEXT, xgettext, xgettext-not-found)
 AC_PATH_PROG(MSGMERGE, msgmerge, msgmerge-not-found)
@@ -63,30 +61,18 @@ else
   AC_MSG_ERROR(could not find perl)
 fi
 
-ac_node_version="10"
+ac_node_version="22"
 
 if test -x "$NODE"; then
   AC_MSG_CHECKING(make sure we have at least node ${ac_node_version})
-  case `$NODE --version` in
-  v10*)
-    AC_MSG_RESULT(ok v10)
-    ;;
-  v11*)
-    AC_MSG_RESULT(ok v11)
-    ;;
-  v12*)
-    AC_MSG_RESULT(ok v12)
-    ;;
-  v13*)
-    AC_MSG_RESULT(ok v13)
-    ;;
-  v22*)
-    AC_MSG_RESULT(ok v22)
-    ;;
-  *)
-    AC_MSG_RESULT(no);
+  node_version=`$NODE --version`
+  node_major=`echo "$node_version" | sed -e 's/^v//' -e 's/\..*//'`
+  if test "$node_major" -ge "$ac_node_version" 2>/dev/null; then
+    AC_MSG_RESULT(ok $node_version)
+  else
+    AC_MSG_RESULT(no: $node_version)
     NODE=old-node
-  esac
+  fi
 fi
 
 AM_CONDITIONAL(BUILD_QOOXDOO_APP,[test -x $NODE])
@@ -174,7 +160,7 @@ cat <<NOTES
 
 ** WARNING ***********************************************
 
-To run the qooxdoo compiler, at least node v10 is required.
+To run the qooxdoo compiler, at least node v22 is required.
 Use nvm to setup your local, up to date copy of node.
 Go to https://github.com/nvm-sh/nvm for futher information
 

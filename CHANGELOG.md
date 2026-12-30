@@ -1,3 +1,12 @@
+  - `./configure` now accepts any Node.js from version 22 on. Before, it
+    answered "no" to newer versions such as 26, and `make` then skipped
+    the web interface without an error. Node.js 10 to 13 are no longer
+    accepted.
+
+  - Building the web interface no longer needs the directory
+    `/scratch/zaucker`; packages are installed inside the source tree.
+    `make` now also reinstalls them when `pnpm-lock.yaml` has changed.
+
   - The web interface now uses version 7.9.4 of the Qooxdoo toolkit
     (was 7.8.0). Its look and operation are unchanged.
 

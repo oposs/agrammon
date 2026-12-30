@@ -1,5 +1,5 @@
 #!/bin/sh
 autoreconf --force --install --verbose --make
 # force rebuild
-[ -f cpanfile ] && touch cpanfile
+if [ -f cpanfile ]; then touch cpanfile; fi
 # EOF
