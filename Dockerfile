@@ -19,7 +19,7 @@
 # Compiles the Qooxdoo frontend (target=build) into /work/frontend/compiled/build,
 # which the runtime stage copies to /app/public. Independent of the Raku
 # builder below; the two run in parallel.
-FROM node:20-bookworm-slim AS fe-builder
+FROM node:22-bookworm-slim AS fe-builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 
