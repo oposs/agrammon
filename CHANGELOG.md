@@ -7,6 +7,9 @@
     `/scratch/zaucker`; packages are installed inside the source tree.
     `make` now also reinstalls them when `pnpm-lock.yaml` has changed.
 
+  - The web interface now uses version 7.9.4 of the Qooxdoo toolkit
+    (was 7.8.0). Its look and operation are unchanged.
+
 - 7.0.9, 2026-12-14, fritz.zaucker@oetiker.ch
 
   - Flattened percentages entered in the GUI now show again after
