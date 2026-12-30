@@ -117,6 +117,8 @@ subtest "Config validation (#296)" => {
 
     lives-ok { Agrammon::Config.new.load('t/test-data/agrammon.cfg.yaml') },
         'The shipped test config passes validation';
+    lives-ok { Agrammon::Config.new.load('dev/agrammon.dev.yaml') },
+        'The dev config used by runWebDev.sh passes validation';
 }
 
 done-testing;
