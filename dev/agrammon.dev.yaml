@@ -2,10 +2,9 @@ General:
     debugLevel: 0
     log_file:   /tmp/agrammon-dev.log
     log_level:  info
-    mojo_secret: dev-cookie-secret-change-me-if-you-care
     tmpDir:     agrammon-dev
-    latexTimeout: 30
-    pdflatex:    /usr/bin/lualatex
+    typst:      typst
+    pdfTimeout: 30
     translationDir: share/translations
 
 Database:
@@ -14,8 +13,6 @@ Database:
     port:     55433
     user:     agrammon
     password: agrammon
-    version: '6.0'
-    modelVersions: 5,6
 
 GUI:
     baseUrl: http://localhost:20000
@@ -29,7 +26,6 @@ GUI:
 Model:
     debugLevel: 0
     path:      share/Models
-    model:     version6
     technical: technical.cfg
     top:       End.nhd
     variant:   Base
