@@ -10,6 +10,10 @@
   - The web interface now uses version 7.9.4 of the Qooxdoo toolkit
     (was 7.8.0). Its look and operation are unchanged.
 
+  - GitHub no longer lists 74 security alerts for the packages used to
+    build the web interface. They were outdated build tools which are not
+    part of a release, so running installations were not affected.
+
 - 7.0.9, 2026-12-14, fritz.zaucker@oetiker.ch
 
   - Flattened percentages entered in the GUI now show again after

@@ -5,18 +5,10 @@
     "jsdoctypeparser": "*",
     "regenerator-runtime": "^0.14.1"
   },
-  "dependencies": {
-    "coveralls": "^3.1.1",
-    "nyc": "^15.1.0",
-    "puppeteer": "^10.4.0",
-    "puppeteer-to-istanbul": "^1.4.0",
-    "yargs": "^17.2.1"
-  },
   "pnpm": {
     "onlyBuiltDependencies": [
       "@qooxdoo/framework",
-      "core-js-bundle",
-      "puppeteer"
+      "core-js-bundle"
     ]
   }
 }
